@@ -1,0 +1,67 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: mao-vpn-stack_gluetun_1
+      APP_PORT: 8080
+
+  gluetun:
+    image: qmcgaw/gluetun:v3
+    restart: on-failure
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: nordvpn
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: "REPLACE_ME"
+      SERVER_COUNTRIES: Netherlands
+      SERVER_CATEGORIES: "P2P"
+      TZ: Etc/UTC
+      FIREWALL_OUTBOUND_SUBNETS: 10.21.0.0/16,192.168.50.0/24
+    volumes:
+      - ${APP_DATA_DIR}/data/gluetun:/gluetun
+    ports:
+      - "9097:9091"
+      - "9697:9696"
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Etc/UTC
+      WEBUI_PORT: 8080
+    volumes:
+      - ${APP_DATA_DIR}/data/qbittorrent:/config
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads
+
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/transmission:/config
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Etc/UTC
+    volumes:
+      - ${APP_DATA_DIR}/data/prowlarr:/config
