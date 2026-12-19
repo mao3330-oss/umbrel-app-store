@@ -1,0 +1,21 @@
+manifestVersion: 1
+id: mao-vpn-stack
+category: networking
+name: VPN Download Stack
+version: "1.0.0"
+tagline: qBittorrent, Transmission and Prowlarr behind NordVPN
+description: >-
+  Runs qBittorrent, Transmission and Prowlarr inside a NordVPN WireGuard
+  tunnel using Gluetun. If the VPN drops, these apps lose internet access.
+developer: mao3330-oss
+website: ""
+dependencies: []
+repo: ""
+support: ""
+port: 8686
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: mao3330-oss
+submission: ""
